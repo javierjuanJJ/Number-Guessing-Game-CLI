@@ -88,14 +88,52 @@ export function readValidNumber(prompt, min, max) {
   }
 }
 
-export function readDifficultyOption() {
+export function readDifficultyOption(magicHandler) {
   for (;;) {
     const raw = readLineSync(MESSAGES.difficultyPrompt).trim();
+    if (raw === '') {
+      printError(MESSAGES.difficultyInvalid);
+      continue;
+    }
+    const normalized = raw.toLowerCase();
+    if (normalized === 'records') {
+      if (magicHandler) magicHandler();
+      continue;
+    }
     const option = Number(raw);
     if (!Number.isInteger(option) || !DIFFICULTY_OPTIONS[option]) {
       printError(MESSAGES.difficultyInvalid);
       continue;
     }
     return DIFFICULTIES[DIFFICULTY_OPTIONS[option]];
+  }
+}
+
+export function readEnhancedGuess(prompt, min, max) {
+  for (;;) {
+    const raw = readLineSync(prompt).trim();
+    const normalized = raw.toLowerCase();
+    if (normalized === 'pista' || normalized === 'hint') {
+      return { type: 'hint', value: null };
+    }
+    if (raw === '') {
+      printError(MESSAGES.guessInvalid);
+      continue;
+    }
+    const num = Number(raw);
+    if (!Number.isInteger(num) || num < min || num > max) {
+      printError(MESSAGES.guessInvalid);
+      continue;
+    }
+    return { type: 'number', value: num };
+  }
+}
+
+export function readPlayAgain() {
+  for (;;) {
+    const raw = readLineSync('¿Quieres jugar otra vez? (s/n): ').trim().toLowerCase();
+    if (raw === 's' || raw === 'si' || raw === 'y' || raw === 'yes') return true;
+    if (raw === 'n' || raw === 'no') return false;
+    printError('Respuesta inválida. Responde "s" (sí) o "n" (no).');
   }
 }
