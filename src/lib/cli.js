@@ -31,21 +31,10 @@ export function printRules() {
   printInfo(MESSAGES.rules);
 }
 
-let stdinFd;
-function getStdinFd() {
-  if (stdinFd !== undefined) return stdinFd;
-  try {
-    stdinFd = fs.openSync('/dev/stdin', 'r');
-  } catch {
-    stdinFd = process.stdin.fd;
-  }
-  return stdinFd;
-}
-
-function readByteSync(fd, buffer) {
+function readByteSync(buffer) {
   for (;;) {
     try {
-      return fs.readSync(fd, buffer, 0, 1, null);
+      return fs.readSync(process.stdin.fd, buffer, 0, 1, null);
     } catch (err) {
       if (err.code !== 'EAGAIN') throw err;
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5);
@@ -57,9 +46,8 @@ export function readLineSync(prompt) {
   process.stdout.write(prompt);
   let input = '';
   const buffer = Buffer.alloc(1);
-  const fd = getStdinFd();
   for (;;) {
-    const bytes = readByteSync(fd, buffer);
+    const bytes = readByteSync(buffer);
     if (bytes === 0) {
       if (input.length === 0) throw new Error('No se pudo leer la entrada (fin de entrada).');
       break;
